@@ -128,7 +128,6 @@ export class SubGameModel extends GameModel {
     var data = event.data;
     switch (data.id) {
       case 'frame':
-        this.fps.workerFrames++;
         if (this.fps.lastFrame !== false && data.frame > this.fps.lastFrame) {
           this.fps.ticks += data.frame-this.fps.lastFrame;
         }
@@ -152,6 +151,7 @@ export class SubGameModel extends GameModel {
           if (data.ink && this.screenEntity.videoRAM.inkPlane) {
             this.screenEntity.videoRAM.inkPlane.set(data.ink);
           }
+          this.fps.messageDraws++;
           this.drawModel();
           this.needDraw = false;
         }

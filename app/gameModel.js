@@ -24,7 +24,7 @@ const { SpriteTool } = await import('./svision/js/spriteTool.js?ver='+window.src
  * message composes the screen and draws it, and `loopModel` draws only when
  * no message has come since its last pass, so the picture keeps step with
  * the world and still keeps going while the worker stands (the pause panel).
- * How well that works is measured, not looked at: `drawn/messages/ticks FPS`
+ * How well that works is measured, not looked at: `loops/ticks/message draws/loop draws FPS`
  * in the border in dev mode (R-045), healthy at 60/50/50.
  *
  * ★ **M1 shows the hold a game starts in, nothing moves yet, and the picture
@@ -74,7 +74,7 @@ export class GameModel extends AbstractModel {
     this.gameAreaEntity = null;
     this.inputEntity = null;
     // R-045: drawn / worker messages / world ticks a second
-    this.fps = {frames: 0, workerFrames: 0, ticks: 0, since: false, lastFrame: false};
+    this.fps = {loops: 0, ticks: 0, messageDraws: 0, loopDraws: 0, since: false, lastFrame: false};
     this.fpsEnabled = false;
     // R-037: true until a worker message has drawn the picture
     this.needDraw = true;
@@ -422,7 +422,6 @@ export class GameModel extends AbstractModel {
     var data = event.data;
     switch (data.id) {
       case 'frame':
-        this.fps.workerFrames++;
         // R-045: the third number is read off the counter the message
         // carries, not counted here
         if (this.fps.lastFrame !== false && data.frame > this.fps.lastFrame) {
@@ -450,6 +449,7 @@ export class GameModel extends AbstractModel {
         // R-037: the message draws, and the loop knows it does not have to
         if (this.gameAreaEntity) {
           this.gameAreaEntity.setFrame(data);
+          this.fps.messageDraws++;
           this.drawModel();
           this.needDraw = false;
           this.updateBorder();
@@ -678,17 +678,18 @@ export class GameModel extends AbstractModel {
     if (!this.fpsEnabled) {
       return;
     }
-    this.fps.frames++;
+    this.fps.loops++;
     if (this.fps.since === false) {
       this.fps.since = timestamp;
       return;
     }
     var elapsed = timestamp-this.fps.since;
     if (elapsed >= 1000) {
-      this.borderEntity.setFps(Math.round(this.fps.frames*1000/elapsed)+'/'+Math.round(this.fps.workerFrames*1000/elapsed)+'/'+Math.round(this.fps.ticks*1000/elapsed)+' FPS');
-      this.fps.frames = 0;
-      this.fps.workerFrames = 0;
+      this.borderEntity.setFps(Math.round(this.fps.loops*1000/elapsed)+'/'+Math.round(this.fps.ticks*1000/elapsed)+'/'+Math.round(this.fps.messageDraws*1000/elapsed)+'/'+Math.round(this.fps.loopDraws*1000/elapsed)+' FPS');
+      this.fps.loops = 0;
       this.fps.ticks = 0;
+      this.fps.messageDraws = 0;
+      this.fps.loopDraws = 0;
       this.fps.since = timestamp;
     }
   } // updateFps
@@ -705,6 +706,7 @@ export class GameModel extends AbstractModel {
     // message has drawn since its last pass
     this.updateFps(timestamp);
     if (this.needDraw) {
+      this.fps.loopDraws++;
       this.drawModel();
     }
     this.needDraw = true;
