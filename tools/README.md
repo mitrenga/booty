@@ -91,7 +91,7 @@ ladder under a pirate).
 |---|---|
 | `runworker.mjs` | ★ **35 checks, 0 errors** — `app/gameWorker.js` without a browser with the data from `data/`: first screen = the original's screen, constant pass rate, keys via `KEY-SCAN`, seed, **door transition** (clearing, blackout as long as the original's, border, waiting pass, half a second without input), **clock with substituted time** (constant `setTimeout`, no accumulator). |
 | `tracerand.py` | runs the original's generator `$E349` in the Z80 simulator on the real code from the tape and prints the numbers and the states of `$F343`. |
-| `matchrand.mjs` | ★ **196 608 checks, 0 differences** — the worker's generator against `$E349` over **the whole period** of 65 536 calls (number and state). |
+| `matchrand.mjs` | ★ **196 608 checks, 0 differences** — the generator of `BootyLogic.rand` (the worker's game) against `$E349` over **the whole period** of 65 536 calls (number and state). |
 | `tracegoldfish.py` | the hidden sub game in the Z80 simulator via POKE `52798,58`, without keys: the memory on entering `$CF36` and the regions after every pass → `build/goldfish/`. |
 | `mkgoldfish.py` | → `data/global.json#goldfish`: the sub game's data regions and rate (median pass). |
 | `matchgoldfish.mjs` | ★ **47 574 000 checks, 0 differences** — `app/goldfishLogic.js` (SECRET SUB GAME) against the original, 2 × 3000 passes: without keys and with random diver keys (`tracegoldfish.py --keys 1`); rows 22–23 FISH/AIR included. |

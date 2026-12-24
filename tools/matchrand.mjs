@@ -5,14 +5,16 @@
  *   ./tools/matchrand.mjs [--seed 0xABCD]
  *
  * ★ The original has a single generator, `$E349`, with a sixteen-bit state at
- * `$F343` (`sources/docs/disasm_notes.md` §5), and `app/gameWorker.js` ports
- * it instruction by instruction (`originalRand`). This tool proves it:
+ * `$F343` (`sources/docs/disasm_notes.md` §5), and `app/bootyLogic.js` ports
+ * it instruction by instruction over the original's memory (`BootyLogic.rand`
+ * — the worker's game runs on it; until M3 the port was `originalRand` in
+ * `app/gameWorker.js`). This tool proves it:
  *
  * - `tools/tracerand.py` runs **the real code from the tape** in a Z80
  *   simulator (SkoolKit) and calls `$E349` 65,536 times – the whole period –
  *   from the seed
- * - `originalRand` from `app/gameWorker.js` makes the same number of calls,
- *   run the way the browser runs it (a mock worker)
+ * - `BootyLogic.rand` makes the same number of calls over a memory with the
+ *   seed at `$F343`/`$F344`, the class loaded the way the worker loads it
  * - after every call the returned number **and the new state of `$F343`** are
  *   compared: 3 × 65,536 = 196,608 checks
  *
@@ -23,24 +25,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
-import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
 const COUNT = 65536;
 
-function worker() {
-  const sandbox = {
-    console, setTimeout: () => 0, clearTimeout: () => {},
-    postMessage: () => {}, importScripts() {},
-  };
-  sandbox.self = sandbox;
-  const context = vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'app/gameWorker.js'), 'utf8'),
-                  context, {filename: 'gameWorker.js'});
-  return context;
-}
+const require = createRequire(import.meta.url);
+const loadClassicScript = require(path.join(ROOT, 'app/svision/tools/classicScript.cjs'));
+const BootyLogic = loadClassicScript(path.join(ROOT, 'app/bootyLogic.js'));
 
 function main() {
   const args = process.argv.slice(2);
@@ -54,13 +48,15 @@ function main() {
     process.exit(2);
   }
 
-  const context = worker();
-  vm.runInContext(`seedRand(${seed});`, context);
+  const memory = new Uint8Array(65536);
+  memory[0xF343] = seed & 0xFF;
+  memory[0xF344] = seed >> 8;
+  const logic = new BootyLogic(memory);
   let checks = 0, diffs = 0, first = null;
   const seen = new Uint8Array(65536);
   for (let i = 0; i < COUNT; i++) {
-    const value = vm.runInContext('randSource()', context);
-    const state = vm.runInContext('rand', context);
+    const value = logic.rand();
+    const state = memory[0xF343] | (memory[0xF344] << 8);
     const expect = [z80[3*i], z80[3*i+1], z80[3*i+2]];
     const got = [value, state & 0xFF, state >> 8];
     for (let k = 0; k < 3; k++) {
