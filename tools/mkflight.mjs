@@ -3,7 +3,7 @@
  * Data for the test flight: a whole game of the original from an RZX
  * recording as the worker's inputs.
  *
- *   ./tools/mkflight.mjs [--name gold1] [--out testFlight.json]
+ *   ./tools/mkflight.mjs [--name gold1] [--out testFlightPage.php]
  *
  * It takes the output of `tools/tracerules.py` (`build/rules/<name>/`):
  * `inputs.json` holds what the original's `KEY-SCAN` gave (`K`) and what its
@@ -26,6 +26,9 @@
  * original's (as `matchrules.mjs`) and so is the end of the game; a
  * difference is an error and nothing is written.
  *
+ * The data go straight into the page `testFlightPage.php` (the constant
+ * `FLIGHTS`, `tools/flightPage.mjs`), the flight has no other file.
+ *
  * The shape (`testFlightPage.php` hides it in `appIconSprite`):
  *
  * - `seed` — `$F343` + 256 × `$F344`, `controls` — `$5BEA`–`$5BEF`
@@ -43,6 +46,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { ROOT, initData, startWorker } from './workersandbox.mjs';
+import { writeFlight } from './flightPage.mjs';
 
 // printable ASCII without the digits (a run's length follows it), the quote
 // and the backslash (82 values) — app/gameWorker.js FLIGHT_ALPHABET
@@ -128,7 +132,7 @@ async function main() {
   const args = process.argv.slice(2);
   const arg = (name, value) => (args.includes(name) ? args[args.indexOf(name)+1] : value);
   const name = arg('--name', 'gold1');
-  const out = path.resolve(ROOT, arg('--out', 'testFlight.json'));
+  const out = path.resolve(ROOT, arg('--out', 'testFlightPage.php'));
   const dir = path.join(ROOT, 'build/rules', name);
   if (!fs.existsSync(path.join(dir, 'start.bin'))) {
     console.error(`missing ${path.relative(ROOT, dir)}/start.bin – run ./tools/tracerules.py --name ${name}`);
@@ -188,7 +192,7 @@ async function main() {
     process.exit(1);
   }
 
-  fs.writeFileSync(out, JSON.stringify(flight)+'\n');
+  writeFlight(out, 'zx', flight);
   console.log(`mkflight: ${name}, ${inputs.length} passes → ${flight.outcome}, seed ${hex(seed, 4)}, `
               +`controls ${controls.join(' ')}, ${keys.length} keys, ${keyRuns.length} + ${flight.frames.length} characters `
               +`of runs, ${long.length} long, ${first.checks+second.checks} checks, 0 differences → ${path.relative(ROOT, out)}`);
