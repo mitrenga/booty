@@ -156,9 +156,9 @@ export class BootySound {
   /** a call of data/global.json#sounds's `slots` */
   call(t, c, outs) {
     switch (c.routine) {
-      case 'F648': return this.r648(t, c.bc, c.de, outs);
-      case 'F66C': return this.r66C(t, c.bc, c.de, outs);
-      case 'F6B5': return this.r6B5(t, c.bc, c.de, outs);
+      case 'tone': return this.r648(t, c.bc, c.de, outs);       // $F648
+      case 'falling': return this.r66C(t, c.bc, c.de, outs);    // $F66C
+      case 'rising': return this.r6B5(t, c.bc, c.de, outs);     // $F6B5
     }
     throw new Error('BootySound: no routine '+c.routine);
   } // call

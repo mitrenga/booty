@@ -25,6 +25,7 @@ code on the tape is not scrambled, but the loader is layered
 """
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAPE = os.path.join(ROOT, 'sources', 'tape', 'Booty.tzx')
@@ -121,6 +122,19 @@ def _skoolkit():
 SKOOLKIT = _skoolkit()
 # the shared offline tools of svision (scr2png, pngread …)
 RETRO = os.path.normpath(os.path.join(SKOOLKIT, '..', '..', 'tools', 'retro'))
+
+
+def memory_table(path, name):
+    """The application's table key → address (`Class.MEMORY = { key: 0xADDR, … };`
+    in the file `path`). The data carry keys only (operator 2026-12-24); where
+    a key lies in the original's memory is known to the application alone, and
+    the tool that writes the data holds every key against that table
+    (svision/tools/retro/datakeys.py: `Table.check` prints the lines that
+    belong there and stops)."""
+    if RETRO not in sys.path:
+        sys.path.insert(0, RETRO)
+    import datakeys
+    return datakeys.Table(ROOT, path, name)
 
 # --- tape -------------------------------------------------------------------
 

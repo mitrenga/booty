@@ -138,9 +138,7 @@ export class MenuModel extends AbstractModel {
       return false;
     }
     var memory = new Uint8Array(65536);
-    data.segments.forEach((segment) => {
-      memory.set(ZXVideoRAM.decode(segment.bytes), segment.address);
-    });
+    GoldfishLogic.load(memory, data.segments, ZXVideoRAM.decode);
     // rows 22-23 — FISH, the catch, the AIR bar — cleared to the band's cyan
     // ($28); the loop never prints there (goldfishLogic.js)
     for (var line = 0; line < 8; line++) {

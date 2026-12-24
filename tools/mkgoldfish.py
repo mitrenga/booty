@@ -29,14 +29,17 @@ sys.path.insert(0, HERE)
 import bootylib as B                                            # noqa: E402
 
 FRAME = 69888
+# (from, to, key): the key is all the data carry — its address is in
+# `GoldfishLogic.MEMORY` (app/goldfishLogic.js) and is held against it here
+MEMORY = B.memory_table('app/goldfishLogic.js', 'GoldfishLogic.MEMORY')
 SEGMENTS = [
-    (0x4000, 0x5B00, 'screen'),
-    (0x5C00, 0x5CC0, 'system variables'),
-    (0x9000, 0xA200, 'graphics, blank characters, sprite buffers'),
-    (0xD22E, 0xD340, 'air characters, air $D33E'),
-    (0xD86F, 0xD870, 'generator $D8D4'),
-    (0xD93D, 0xD9B6, 'pass counter, object templates $D93E'),
-    (0xDB22, 0xDDA0, 'variables, objects, diver, sand, bubbles'),
+    (0x4000, 0x5B00, 'screen'),                 # screen
+    (0x5C00, 0x5CC0, 'systemVariables'),        # system variables
+    (0x9000, 0xA200, 'graphics'),               # graphics, blank characters, sprite buffers
+    (0xD22E, 0xD340, 'airCharacters'),          # air characters, air $D33E
+    (0xD86F, 0xD870, 'generatorState'),         # generator $D8D4
+    (0xD93D, 0xD9B6, 'objectTemplates'),        # pass counter, object templates $D93E
+    (0xDB22, 0xDDA0, 'variables'),              # variables, objects, diver, sand, bubbles
 ]
 
 
@@ -49,8 +52,9 @@ def main():
     t = info['tstates']
     durations = sorted(b - a for a, b in zip(t, t[1:]))
     median = durations[len(durations) // 2]
+    MEMORY.check([(key, lo) for lo, hi, key in SEGMENTS])
     out = {
-        'segments': [{'address': lo, 'length': hi - lo,
+        'segments': [{'key': what,
                       'bytes': base64.b64encode(memory[lo:hi]).decode('ascii')}
                      for lo, hi, what in SEGMENTS],
         'passTStates': median,

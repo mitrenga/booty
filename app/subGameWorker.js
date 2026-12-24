@@ -190,9 +190,7 @@ onmessage = function(event) {
       // $3D00 for the digits of the catch (CHARS $3C00)
       var memory = new Uint8Array(65536);
       memory.set(initData.romFont, 0x3D00);
-      initData.memory.segments.forEach((segment) => {
-        memory.set(base64(segment.bytes), segment.address);
-      });
+      GoldfishLogic.load(memory, initData.memory.segments, base64);
       logic = new GoldfishLogic(memory, {animateDiver: true, panel: true, input: heldKey, inkPlane: !!initData.inkPlane});
       // the ships and the sand where the menu left them (GoldfishLogic#scenery)
       logic.setScenery(initData.scenery);

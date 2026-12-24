@@ -53,16 +53,18 @@ def main():
     if bytes(rebuilt) != original:
         raise SystemExit('the tables do not match the tape')
 
+    # where the glyphs lie and the two values of CHARS are in the
+    # application's table, not in the data
+    B.memory_table('app/holdRenderer.js', 'HoldRenderer.MEMORY').check(
+        [('glyphs', GLYPHS_FROM), ('sceneryChars', B.CHARS_SCENERY), ('cratesChars', B.CHARS_CRATES)])
     data = {
-        'glyphs': {'address': GLYPHS_FROM,
-                   'scenery': B.CHARS_SCENERY, 'crates': B.CHARS_CRATES,
-                   'bytes': base64.b64encode(
+        'glyphs': {'bytes': base64.b64encode(
                        mem[GLYPHS_FROM - 0x4000:GLYPHS_FROM - 0x4000 + GLYPHS_LEN]).decode('ascii')},
         'holds': {},
     }
     for number in range(1, B.HOLD_COUNT + 1):
         hold = holds[number]
-        entry = {'address': hold['address']}
+        entry = {}
         for name, size in B.HOLD_TABLES:
             entry[name] = hold[name]
         data['holds'][str(number)] = entry

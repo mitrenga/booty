@@ -2041,7 +2041,8 @@ class BootyLogic {
 
 /**
  * The memory a game starts from: 64 KB with the original's data where the
- * original has it (data/global.json#memory, tools/mkmemory.py) and the ROM font at
+ * original has it (data/global.json#memory, tools/mkmemory.py: segments under
+ * keys, their places in `BootyLogic.MEMORY`) and the ROM font at
  * $3D00 (svision's ZXFonts8x8 carries the ROM's 96 glyphs).
  * @param {Object} memoryData - The parsed data/global.json#memory.
  * @param {Uint8Array} romFont - 768 bytes, characters 32-127.
@@ -2052,9 +2053,34 @@ BootyLogic.composeMemory = function(memoryData, romFont, decode) {
   var memory = new Uint8Array(65536);
   memory.set(romFont, 0x3D00);
   memoryData.segments.forEach((segment) => {
-    memory.set(decode(segment.bytes), segment.address);
+    var address = BootyLogic.MEMORY[segment.key];
+    if (address === undefined) {
+      throw new Error('BootyLogic: no place in the memory for the key '+segment.key);
+    }
+    memory.set(decode(segment.bytes), address);
   });
   return memory;
+};
+
+/**
+ * Where the keys of data/global.json#memory lie in the original's memory.
+ * The data carry keys only; tools/mkmemory.py holds every key against this
+ * table (svision/tools/retro/datakeys.py).
+ */
+BootyLogic.MEMORY = {
+  gameVariables: 0x5BCC,
+  systemVariables: 0x5C00,
+  glyphsAndSprites: 0x8378,
+  spriteBuffer: 0xA06C,
+  holdTables: 0xABD6,
+  holdDrawingVariables: 0xBAA1,
+  holdCopyEnd: 0xCB95,
+  goldKeyGlyph: 0xDFBB,
+  explosionVariables: 0xE46F,
+  goldKeyText: 0xE6BC,
+  platformUnderJim: 0xE820,
+  objectTemplates: 0xF231,
+  soundState: 0xFFF7,
 };
 
 /**

@@ -30,6 +30,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bootylib as B                                            # noqa: E402
 
+# the data name a slot routine by what it does, not by its address:
+# $F648 a tone (DE half waves of BC), $F66C a tone falling (BC + 1 each
+# time), $F6B5 a tone rising (BC − 1 down to 0) — `BootySound.call`
+ROUTINE_NAMES = {'F648': 'tone', 'F66C': 'falling', 'F6B5': 'rising'}
 ROM = os.path.join(B.SKOOLKIT, 'skoolkit', 'resources', '48.rom')
 
 
@@ -57,7 +61,7 @@ def main():
         a += 4
 
     def call(routine, bc_at, de_at):
-        return {'routine': routine, 'bc': word(bc_at, BC), 'de': word(de_at, DE)}
+        return {'routine': ROUTINE_NAMES[routine], 'bc': word(bc_at, BC), 'de': word(de_at, DE)}
 
     slots = {
         # $F888: both non-zero → $F66C, clears both slots

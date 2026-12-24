@@ -72,8 +72,11 @@ def main():
         run_bytes = ram[start:end]
         if not runtime and run_bytes != tape[start:end]:
             raise SystemExit('set %s differs in the run from the tape' % name)
-        data['banks'][name] = {'chars': chars, 'codes': [FIRST, FIRST + count - 1],
+        data['banks'][name] = {'codes': [FIRST, FIRST + count - 1],
                                'bytes': base64.b64encode(run_bytes).decode('ascii')}
+    # CHARS of every bank is in the application's table, not in the data
+    B.memory_table('app/spriteRenderer.js', 'SpriteRenderer.MEMORY').check(
+        [(name, bank[0]) for name, bank in BANKS.items()])
     print('%s: %s' % (B.write_section('sprites', data), ', '.join('%s $%04X' % (n, b[0]) for n, b in BANKS.items())))
 
 

@@ -71,16 +71,15 @@ def main():
     data = {
         'row': 1,
         'ink': ld_a(0xE0B5),
-        'template': {'address': template, 'c': ld_c(0xE0BF),
+        'template': {'c': ld_c(0xE0BF),
                      'text': bytes(at(template, 32)).decode('latin1')},
         'booty': {'c': ld_c(0xE0D2), 'start': ld_word(0xDEB5, [0x01])},
         'treasure': {'c': ld_c(0xE0E0), 'start': ld_word(0xDEC0, [0x01])},
         'lives': {'c': ld_c(0xE06A), 'code': ld_a(0xE079), 'start': ld_a(0xDEB0)},
         'keyIcon': {'c': ld_c(0xE08B), 'codes': [ld_a(0xE098), ld_a(0xE09D)]},
         'keyNumber': {'c': ld_c(0xDF68), 'start': at(0xF255)[0]},
-        'icons': {'chars': icons,
-                  'bytes': base64.b64encode(bytes(at(icons + 8 * 0x21, 24))).decode('ascii')},
-        'goldKey': {'address': gold, 'text': bytes(at(gold, 32)).decode('latin1'),
+        'icons': {'bytes': base64.b64encode(bytes(at(icons + 8 * 0x21, 24))).decode('ascii')},
+        'goldKey': {'text': bytes(at(gold, 32)).decode('latin1'),
                     'ink': ld_a(0xE0FA), 'b': ld_b(0xE104), 'c': ld_c(0xE106)},
     }
     where = B.write_section('panel', data)

@@ -862,5 +862,37 @@ class GoldfishLogic {
 
 } // GoldfishLogic
 
+/**
+ * Puts the segments of data/global.json#goldfish in a memory. The data name
+ * a segment by its key; where the key lies is in `GoldfishLogic.MEMORY`.
+ * @param {Uint8Array} memory - 64 KB.
+ * @param {Object[]} segments - `{key, bytes}`.
+ * @param {Function} decode - base64 → Uint8Array.
+ */
+GoldfishLogic.load = function(memory, segments, decode) {
+  segments.forEach(function(segment) {
+    var address = GoldfishLogic.MEMORY[segment.key];
+    if (address === undefined) {
+      throw new Error('GoldfishLogic: no place in the memory for the key '+segment.key);
+    }
+    memory.set(decode(segment.bytes), address);
+  });
+};
+
+/**
+ * Where the keys of data/global.json#goldfish lie in the original's memory.
+ * The data carry keys only; tools/mkgoldfish.py holds every key against
+ * this table (svision/tools/retro/datakeys.py).
+ */
+GoldfishLogic.MEMORY = {
+  screen: 0x4000,
+  systemVariables: 0x5C00,
+  graphics: 0x9000,
+  airCharacters: 0xD22E,
+  generatorState: 0xD86F,
+  objectTemplates: 0xD93D,
+  variables: 0xDB22,
+};
+
 if (typeof self !== 'undefined') { self.GoldfishLogic = GoldfishLogic; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = GoldfishLogic; }

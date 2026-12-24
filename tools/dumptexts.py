@@ -65,7 +65,7 @@ def main():
         out, a = [], start
         for _ in range(count):
             codes, text, nxt = stream(mem, a)
-            out.append({'address': a, 'bytes': bytes(codes).hex()})
+            out.append({'bytes': bytes(codes).hex()})
             shown.append((a, printed_by, text))
             a = nxt
         return out

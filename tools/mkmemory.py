@@ -26,20 +26,23 @@ sys.path.insert(0, HERE)
 import bootylib as B                                             # noqa: E402
 ROOT = os.path.dirname(HERE)
 
+# (from, to, key): the key is all the data carry — its address is in
+# `BootyLogic.MEMORY` (app/bootyLogic.js) and is held against it here
+MEMORY = B.memory_table('app/bootyLogic.js', 'BootyLogic.MEMORY')
 SEGMENTS = [
-    (0x5BCC, 0x5C00, 'game variables (hold colours, keys $5BEB, mode $5BF0, lives, loot)'),
-    (0x5C00, 0x5CC0, 'ROM system variables (CHARS, ATTR, DF-CC, S-POSN …)'),
-    (0x8378, 0xA06C, 'scenery glyphs ($8378, $8678) and sprite sets ($8978, $8E28, $914C, $924C, $934C, $9F6C)'),
-    (0xA06C, 0xA1C4, 'block of zeros $A06C (for the sprite) and sprite buffer'),
-    (0xABD6, 0xBAA1, 'tables of the 21 holds'),
-    (0xBAA1, 0xBCCB, 'hold drawing variables, pointers, buffer $BAD7 (what the game does not overwrite stays from the tape)'),
-    (0xCB95, 0xCB96, 'byte after the working copy of the holds (leftover from the tape, is compared)'),
-    (0xDFBB, 0xDFCB, 'gold key glyph (CHARS $DEBB)'),
-    (0xE46F, 0xE47A, 'explosion variables'),
-    (0xE6BC, 0xE6DC, 'text FIND THE GOLD KEY IN    SECONDS!'),
-    (0xE820, 0xE821, 'platform under Jim'),
-    (0xF231, 0xF346, "Jim's object and template, fragment templates, floors, panel, icons, platforms, generator state"),
-    (0xFFF7, 0x10000, 'sound: cadence, tune on, slots'),
+    (0x5BCC, 0x5C00, 'gameVariables'),          # hold colours, keys $5BEB, mode $5BF0, lives, loot
+    (0x5C00, 0x5CC0, 'systemVariables'),        # ROM system variables (CHARS, ATTR, DF-CC, S-POSN …)
+    (0x8378, 0xA06C, 'glyphsAndSprites'),       # scenery glyphs ($8378, $8678) and sprite sets ($8978, $8E28, $914C, $924C, $934C, $9F6C)
+    (0xA06C, 0xA1C4, 'spriteBuffer'),           # block of zeros $A06C (for the sprite) and sprite buffer
+    (0xABD6, 0xBAA1, 'holdTables'),             # tables of the 21 holds
+    (0xBAA1, 0xBCCB, 'holdDrawingVariables'),   # hold drawing variables, pointers, buffer $BAD7 (what the game does not overwrite stays from the tape)
+    (0xCB95, 0xCB96, 'holdCopyEnd'),            # byte after the working copy of the holds (leftover from the tape, is compared)
+    (0xDFBB, 0xDFCB, 'goldKeyGlyph'),           # gold key glyph (CHARS $DEBB)
+    (0xE46F, 0xE47A, 'explosionVariables'),     # explosion variables
+    (0xE6BC, 0xE6DC, 'goldKeyText'),            # text FIND THE GOLD KEY IN    SECONDS!
+    (0xE820, 0xE821, 'platformUnderJim'),       # platform under Jim
+    (0xF231, 0xF346, 'objectTemplates'),        # Jim's object and template, fragment templates, floors, panel, icons, platforms, generator state
+    (0xFFF7, 0x10000, 'soundState'),            # sound: cadence, tune on, slots
 ]
 
 
@@ -63,8 +66,9 @@ def main():
         if clash:
             raise SystemExit('$%04X-$%04X reaches into code: %s'
                              % (lo, hi - 1, ', '.join('$%04X' % a for a, b in clash)))
-        data['segments'].append({'address': lo, 'length': hi - lo,
+        data['segments'].append({'key': what,
                                  'bytes': base64.b64encode(start[lo:hi]).decode('ascii')})
+    MEMORY.check([(key, lo) for lo, hi, key in SEGMENTS])
     print('%s: %d areas, %d B' % (B.write_section('memory', data), len(SEGMENTS), sum(hi - lo for lo, hi, w in SEGMENTS)))
 
 

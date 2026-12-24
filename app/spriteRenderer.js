@@ -51,12 +51,25 @@ export class SpriteRenderer {
     this.firstCode = data.firstCode;
     this.banks = {};
     Object.keys(data.banks).forEach((name) => {
-      this.banks[name] = {chars: data.banks[name].chars,
+      this.banks[name] = {chars: SpriteRenderer.chars(name),
                           bytes: ZXVideoRAM.decode(data.banks[name].bytes)};
     });
     // $9FEC-$A16B: CHARS of the printing pass and the buffer behind it
     this.buffer = new Uint8Array(0x180);
   } // constructor
+
+  /**
+   * CHARS of a bank: where its character set lies in the original's memory.
+   * @param {string} name - The bank's name in the data.
+   * @returns {number}
+   */
+  static chars(name) {
+    var chars = SpriteRenderer.MEMORY[name];
+    if (chars === undefined) {
+      throw new Error('SpriteRenderer: no place in the memory for the bank '+name);
+    }
+    return chars;
+  } // chars
 
   /**
    * One byte of a bank's character set, as CHARS + offset would read it.
@@ -250,3 +263,19 @@ export class SpriteRenderer {
   } // cell
 
 } // SpriteRenderer
+
+/**
+ * CHARS of the banks of data/global.json#sprites: where each character set
+ * lies in the original's memory. The data carry no addresses;
+ * tools/dumpsprites.py holds this table against the original.
+ */
+SpriteRenderer.MEMORY = {
+  jim: 0x8978,
+  pirate: 0x8E28,
+  creature: 0x934C,
+  platform: 0xF17B,
+  porthole: 0x914C,
+  explosion: 0x924C,
+  blank: 0x9F6C,
+  icons: 0xF15B,
+};

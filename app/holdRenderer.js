@@ -46,10 +46,10 @@ export class HoldRenderer {
       throw new Error('game data missing (data/global.json#holds)');
     }
     this.holds = data.holds;
-    this.glyphBase = data.glyphs.address;
+    this.glyphBase = HoldRenderer.MEMORY.glyphs;
     this.glyphs = ZXVideoRAM.decode(data.glyphs.bytes);
-    this.scenery = data.glyphs.scenery;
-    this.crates = data.glyphs.crates;
+    this.scenery = HoldRenderer.MEMORY.sceneryChars;
+    this.crates = HoldRenderer.MEMORY.cratesChars;
   } // constructor
 
   /** @returns {number[]} The numbers of the holds there are. */
@@ -240,3 +240,15 @@ export class HoldRenderer {
   } // block
 
 } // HoldRenderer
+
+/**
+ * Where the glyphs of data/global.json#holds lie in the original's memory
+ * and the two values of CHARS the holds are printed with (decks, ladders,
+ * doors, keys and loot; crates). The data carry no addresses;
+ * tools/dumpholds.py holds this table against the original.
+ */
+HoldRenderer.MEMORY = {
+  glyphs: 0x8378,
+  sceneryChars: 0x8378,
+  cratesChars: 0x8678,
+};

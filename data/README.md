@@ -52,3 +52,25 @@ Nothing that would be waiting to be measured: since M6 the sound is here too
 (section `sounds`). Further sections **are not created before there is
 something to measure**. The server sends missing sections as `null` and the
 application must survive that (`../db/appData.php`).
+
+**The data carry keys, not addresses** (operator 2026-12-24, as `pyjamarama`,
+`threeweeksinparadise` and `jetpac`):
+
+- a segment of `memory` and of `goldfish` is `{"key": "holdTables", "bytes":
+  "…"}`; where the key lies in the original's memory is in the application's
+  table alone — `BootyLogic.MEMORY` (app/bootyLogic.js) and
+  `GoldfishLogic.MEMORY` (app/goldfishLogic.js)
+- the glyphs of `holds` and the banks of `sprites` have no addresses either:
+  `HoldRenderer.MEMORY` (the glyphs and the two values of CHARS) and
+  `SpriteRenderer.MEMORY` (CHARS of every bank)
+- the tools that write the data (`mkmemory.py`, `mkgoldfish.py`,
+  `dumpholds.py`, `dumpsprites.py`) hold every key against those tables
+  (`bootylib.memory_table`, svision/tools/retro/datakeys.py): when a key is
+  missing or lies elsewhere, they print the lines that belong in the table
+- addresses that were only notes are gone: of the 21 holds, of the panel's
+  template, icons and gold key text, of the texts; so is `length` of segments
+- the slot routines of `sounds` are named by what they do — `tone` (`$F648`),
+  `falling` (`$F66C`), `rising` (`$F6B5`) — not by their addresses
+- a browser with the old data in localStorage fails on the new code — clear
+  the cache
+

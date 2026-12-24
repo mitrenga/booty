@@ -174,9 +174,7 @@ async function main() {
   // only its data — nothing else of init.bin, so a read outside it shows
   const data = readSection('goldfish');
   const memory = new Uint8Array(65536);
-  for (const seg of data.segments) {
-    memory.set(Buffer.from(seg.bytes, 'base64'), seg.address);
-  }
+  GoldfishLogic.load(memory, data.segments, (text) => Buffer.from(text, 'base64'));
   // the ROM font at $3D00, as the sub game gets it (GameModel.romFont): the
   // machine's, not data of the hidden game — out of the run's memory
   const init = fs.readFileSync(path.join(base, 'init.bin'));
